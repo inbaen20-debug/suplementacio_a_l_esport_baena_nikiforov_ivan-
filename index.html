@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TR Suplementació a l'esport (Iván Baena Nikíforov) - Guia per a principiants</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome para Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Animaciones suaves */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .checkbox-card:checked + div {
+            border-color: #10B981; /* Verd Vita */
+            background-color: #ECFDF5;
+        }
+        
+        .progress-bar-transition {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar Simple -->
+    <nav class="bg-white shadow-sm p-4 sticky top-0 z-10">
+        <div class="max-w-3xl mx-auto flex items-center gap-2">
+            <i class="fa-solid fa-dumbbell text-green-600 text-2xl"></i>
+            <h1 class="font-bold text-xl tracking-tight text-slate-700">TR Suplementació a l'esport (Iván Baena Nikíforov) - Guia per a principiants</h1>
+        </div>
+    </nav>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl">
+            
+            <!-- Pantalla de Inicio -->
+            <div id="start-screen" class="bg-white rounded-2xl shadow-xl p-8 text-center fade-in">
+                <div class="mb-6 inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full text-green-600">
+                    <i class="fa-solid fa-bolt text-4xl"></i>
+                </div>
+                
+                <!-- CANVIAT: Nou títol i eliminat el subtítol -->
+                <h2 class="text-3xl font-bold mb-8 text-slate-800">Guia de Suplementació per a Principiants</h2>
+                
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-4 text-left text-sm text-amber-800 mb-8 rounded">
+                    <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Avís de responsabilitat</p>
+                    <p>Aquest test és només una eina informativa i no reemplaça en cap cas el consell d'un professional mèdic o nutricionista.</p>
+                </div>
+
+                <div class="mb-6 text-left">
+                    <label for="user-name-input" class="block text-sm font-semibold text-slate-600 mb-2 ml-1">Com et dius? (Opcional)</label>
+                    <!-- MODIFICAT: Afegit onkeydown per detectar l'Enter directament -->
+                    <input type="text" id="user-name-input" 
+                           onkeydown="if(event.key === 'Enter') startQuiz()"
+                           placeholder="El teu nom" 
+                           class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:border-green-500 focus:outline-none transition-colors shadow-sm">
+                </div>
+
+                <button onclick="startQuiz()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-8 rounded-xl w-full transition-all shadow-lg hover:shadow-green-200 transform hover:-translate-y-1">
+                    Començar Test
+                </button>
+            </div>
+
+            <!-- Pantalla del Quiz (Oculta al inicio) -->
+            <div id="quiz-screen" class="hidden bg-white rounded-2xl shadow-xl overflow-hidden fade-in">
+                <!-- Barra de Progreso -->
+                <div class="bg-gray-100 h-2 w-full">
+                    <div id="progress-bar" class="bg-green-600 h-2 w-0 progress-bar-transition"></div>
+                </div>
+
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="question-counter" class="text-xs font-bold tracking-widest text-green-600 uppercase">Pregunta 1 de X</span>
+                    </div>
+
+                    <h3 id="question-text" class="text-2xl font-bold mb-6 h-auto min-h-[4rem]"></h3>
+
+                    <div id="options-container" class="space-y-3">
+                        <!-- Las opciones se generan aquí dinámicamente -->
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button id="btn-back" onclick="prevQuestion()" class="text-slate-400 hover:text-slate-600 font-semibold px-4 py-2 hidden">
+                            Enrere
+                        </button>
+                        <button id="btn-next" onclick="nextQuestion()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-lg ml-auto transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                            Següent
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pantalla de Cargando (Oculta) -->
+            <div id="loading-screen" class="hidden text-center py-20 fade-in">
+                <i class="fa-solid fa-circle-notch fa-spin text-5xl text-green-600 mb-4"></i>
+                <h3 class="text-xl font-bold text-slate-700">Analitzant dades de <span id="display-name-loading" class="text-green-600">...</span></h3>
+                <p class="text-slate-500">Consultant la base de dades del Treball de Recerca</p>
+            </div>
+
+            <!-- Pantalla de Resultados (Oculta) -->
+            <div id="results-screen" class="hidden fade-in">
+                <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+                    <h2 class="text-2xl font-bold mb-6 text-center">Recomanacions per a <span id="display-name-result">Tu</span></h2>
+                    
+                    <div id="recommendations-list" class="space-y-6">
+                        <!-- Las tarjetas de resultados se generan aquí -->
+                    </div>
+
+                    <div id="no-recommendations" class="hidden text-center p-6 bg-gray-50 rounded-xl border border-gray-200">
+                        <i class="fa-solid fa-check-circle text-4xl text-green-500 mb-2"></i>
+                        <h3 class="font-bold text-lg">Tot correcte!</h3>
+                        <p class="text-slate-600">Sembla que amb els teus hàbits actuals no necessites suplementació específica segons els criteris d'aquest treball.</p>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="restartQuiz()" class="text-slate-500 hover:text-green-600 font-semibold underline transition-colors">
+                        Tornar a començar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // --- PREGUNTAS BASADAS EN EL PDF ---
+        const questions = [
+            {
+                id: 'main_goal',
+                text: 'Quin és el teu objectiu principal? (Pots seleccionar-ne més d\'un)',
+                type: 'multiple', // CANVIAT: Ara permet selecció múltiple
+                options: [
+                    { label: 'Millorar el Rendiment', value: 'performance' },
+                    { label: 'Millorar els Resultats', value: 'results' },
+                    { label: 'Millorar la salut', value: 'health' }
+                ]
+            },
+            {
+                id: 'activation',
+                text: 'Et sents actiu durant l\'entrenament o necesitas un impuls?',
+                type: 'single',
+                options: [
+                    { label: 'Necessito un impuls', value: 'yes' },
+                    { label: 'Em sento actiu', value: 'no' }
+                ]
+            },
+            {
+                id: 'cramps',
+                text: 'Pateixes rampes musculars freqüents durant l\'exercici?',
+                type: 'single',
+                options: [
+                    { label: 'Sí, sovint', value: 'yes' },
+                    { label: 'No', value: 'no' }
+                ]
+            },
+            {
+                id: 'inflammation',
+                text: 'Tens dolors articulars o inflamació després de l\'esforç físic?',
+                type: 'single',
+                options: [
+                    { label: 'Sí, tinc molèsties/inflamació', value: 'yes' },
+                    { label: 'No, recupero bé', value: 'no' }
+                ]
+            },
+            {
+                id: 'protein_diet',
+                text: 'Arribes al teu objectiu de proteïna només amb el menjar?',
+                type: 'single',
+                options: [
+                    { label: 'Sí, menjo suficient', value: 'yes' },
+                    { label: 'No, em costa arribar-hi', value: 'no' }
+                ]
+            },
+            {
+                id: 'vitamins',
+                text: 'Creus que tens carències de vitamines en la teva dieta habitual?',
+                type: 'single',
+                options: [
+                    { label: 'Sí, menjo poca varietat', value: 'yes' },
+                    { label: 'No, menjo equilibrat', value: 'no' }
+                ]
+            }
+        ];
+
+        // --- Estado de la App ---
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let userName = "";
+
+        // --- Elementos del DOM ---
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            loading: document.getElementById('loading-screen'),
+            results: document.getElementById('results-screen')
+        };
+        
+        const ui = {
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            progressBar: document.getElementById('progress-bar'),
+            questionCounter: document.getElementById('question-counter'),
+            btnBack: document.getElementById('btn-back'),
+            btnNext: document.getElementById('btn-next'),
+            resultsList: document.getElementById('recommendations-list'),
+            noResults: document.getElementById('no-recommendations')
+        };
+
+        // --- Funciones de Navegación ---
+        function startQuiz() {
+            const nameInput = document.getElementById('user-name-input');
+            userName = nameInput.value.trim() || "esportista"; 
+
+            document.getElementById('display-name-loading').textContent = userName;
+            document.getElementById('display-name-result').textContent = userName;
+
+            screens.start.classList.add('hidden');
+            screens.quiz.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            answers = {};
+            screens.results.classList.add('hidden');
+            screens.start.classList.remove('hidden');
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            ui.questionText.textContent = question.text;
+            ui.questionCounter.textContent = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            ui.progressBar.style.width = `${progress}%`;
+
+            if (currentQuestionIndex > 0) {
+                ui.btnBack.classList.remove('hidden');
+            } else {
+                ui.btnBack.classList.add('hidden');
+            }
+
+            ui.optionsContainer.innerHTML = '';
+            
+            // Determinar tipo de input
+            const inputType = question.type === 'multiple' ? 'checkbox' : 'radio';
+
+            question.options.forEach((option, index) => {
+                // Comprovar si està seleccionat (gestiona arrays per a multiple i strings per a single)
+                let isSelected = false;
+                if (question.type === 'multiple') {
+                    isSelected = answers[question.id] && answers[question.id].includes(option.value);
+                } else {
+                    isSelected = answers[question.id] === option.value;
+                }
+                
+                // Funció de click correcta segons el tipus
+                const clickHandler = question.type === 'multiple' 
+                    ? `toggleOption('${question.id}', '${option.value}')`
+                    : `selectOption('${question.id}', '${option.value}')`;
+
+                const label = document.createElement('label');
+                label.className = 'cursor-pointer block group';
+                label.innerHTML = `
+                    <input type="${inputType}" name="q_${question.id}" value="${option.value}" 
+                           class="hidden peer" ${isSelected ? 'checked' : ''} 
+                           onchange="${clickHandler}">
+                    <div class="p-4 rounded-xl border-2 border-slate-200 hover:border-green-400 peer-checked:border-green-600 peer-checked:bg-green-50 transition-all flex items-center">
+                        <div class="w-5 h-5 rounded-${inputType === 'checkbox' ? 'md' : 'full'} border-2 border-slate-300 mr-3 peer-checked:border-green-600 peer-checked:bg-green-600 flex items-center justify-center">
+                            <i class="fa-solid fa-check text-white text-xs ${isSelected ? '' : 'hidden'}"></i>
+                        </div>
+                        <span class="font-medium text-slate-700">${option.label}</span>
+                    </div>
+                `;
+                ui.optionsContainer.appendChild(label);
+            });
+
+            checkNextButton();
+        }
+
+        // Nova funció per a selecció múltiple
+        function toggleOption(questionId, value) {
+            if (!answers[questionId]) {
+                answers[questionId] = [];
+            }
+
+            const index = answers[questionId].indexOf(value);
+            if (index === -1) {
+                answers[questionId].push(value);
+            } else {
+                answers[questionId].splice(index, 1);
+            }
+            
+            updateVisuals(questionId);
+            checkNextButton();
+        }
+
+        function selectOption(questionId, value) {
+            answers[questionId] = value;
+            updateVisuals(questionId);
+            checkNextButton();
+        }
+
+        function updateVisuals(questionId) {
+            const inputs = document.querySelectorAll(`input[name="q_${questionId}"]`);
+            inputs.forEach(input => {
+                const checkIcon = input.nextElementSibling.querySelector('.fa-check');
+                if (input.checked) {
+                    checkIcon.classList.remove('hidden');
+                } else {
+                    checkIcon.classList.add('hidden');
+                }
+            });
+        }
+
+        function checkNextButton() {
+            const currentQ = questions[currentQuestionIndex];
+            const currentAnswer = answers[currentQ.id];
+            
+            let isValid = false;
+            if (currentQ.type === 'multiple') {
+                isValid = currentAnswer && currentAnswer.length > 0;
+            } else {
+                isValid = !!currentAnswer;
+            }
+
+            if (isValid) {
+                ui.btnNext.disabled = false;
+                ui.btnNext.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                ui.btnNext.disabled = true;
+                ui.btnNext.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            screens.quiz.classList.add('hidden');
+            screens.loading.classList.remove('hidden');
+
+            setTimeout(() => {
+                screens.loading.classList.add('hidden');
+                calculateResults();
+                screens.results.classList.remove('hidden');
+            }, 1500);
+        }
+
+        // --- LÓGICA BASADA EN EL DOCUMENTO "TR_Suplementació" ---
+        
+        // Funció auxiliar per comprovar respostes (ja que ara la primera pot ser un array)
+        function hasAnswer(id, value) {
+            const ans = answers[id];
+            if (Array.isArray(ans)) return ans.includes(value);
+            return ans === value;
+        }
+
+        function calculateResults() {
+            const recommendations = [];
+
+            // 1. CREATINA (Pàg 6)
+            // Lógica: Se menciona en "Millorar resultats" y "Millorar rendiment".
+            if (hasAnswer('main_goal', 'results') || hasAnswer('main_goal', 'performance')) {
+                recommendations.push({
+                    name: "Creatina",
+                    icon: "fa-dumbbell",
+                    color: "text-slate-700",
+                    bg: "bg-slate-200",
+                    reason: "Segons el document (pàg 6), augmenta el rendiment en força, potència i millora la hipertròfia muscular.",
+                    when: "Cada dia (constància), el moment no és important."
+                });
+            }
+
+            // 2. CAFEÏNA (Pàg 6-7)
+            // Lógica: Se menciona en "Millorar rendiment".
+            if (answers.activation === 'yes' || hasAnswer('main_goal', 'performance')) {
+                recommendations.push({
+                    name: "Cafeïna",
+                    icon: "fa-bolt",
+                    color: "text-yellow-500",
+                    bg: "bg-yellow-100",
+                    reason: "Estimulació del sistema nerviós central i reducció de la fatiga (pàg 6). Atenció als efectes secundaris si s'abusa.",
+                    when: "Entre 30 i 60 minuts abans de l'entrenament."
+                });
+            }
+
+            // 3. SALS MINERALS I ELECTRÒLITS (Pàg 7)
+            if (answers.cramps === 'yes') {
+                recommendations.push({
+                    name: "Sals Minerals / Electròlits",
+                    icon: "fa-glass-water",
+                    color: "text-blue-500",
+                    bg: "bg-blue-100",
+                    reason: "Segons el document (pàg 7), serveixen per evitar rampes i millorar la hidratació.",
+                    when: "Durant o després de l'exercici intens."
+                });
+            }
+
+            // 4. PROTEÏNA (Pàg 7)
+            // Lógica: "Suplements per millorar els resultats".
+            if (answers.protein_diet === 'no' || hasAnswer('main_goal', 'results')) {
+                recommendations.push({
+                    name: "Proteïna",
+                    icon: "fa-jar",
+                    color: "text-blue-600",
+                    bg: "bg-blue-100",
+                    reason: "Potenciador muscular i ajuda a mantenir la massa magra i enfortir ossos (pàg 7). Complementa la dieta.",
+                    when: "En qualsevol moment del dia per arribar als objectius."
+                });
+            }
+
+            // 5. CÚRCUMA (Pàg 7-8)
+            // Lógica: "Suplements per altres objectius".
+            if (answers.inflammation === 'yes' || hasAnswer('main_goal', 'health')) {
+                recommendations.push({
+                    name: "Cúrcuma",
+                    icon: "fa-spa",
+                    color: "text-orange-500",
+                    bg: "bg-orange-100",
+                    reason: "Molt usat a l'esport d'elit per baixar inflamacions i com a antioxidant (pàg 7-8).",
+                    when: "Generalment amb els àpats (segons fabricant)."
+                });
+            }
+
+            // 6. MULTIVITAMÍNICS (Pàg 8)
+            if (answers.vitamins === 'yes') {
+                recommendations.push({
+                    name: "Multivitamínics",
+                    icon: "fa-pills",
+                    color: "text-purple-500",
+                    bg: "bg-purple-100",
+                    reason: "Per suplir carències vitamíniques si no es menja variat, però no reemplaça el menjar (pàg 8).",
+                    when: "Diàriament (habitualment amb l'esmorzar)."
+                });
+            }
+
+            renderResults(recommendations);
+        }
+
+        function renderResults(list) {
+            ui.resultsList.innerHTML = '';
+
+            if (list.length === 0) {
+                ui.noResults.classList.remove('hidden');
+                return;
+            } else {
+                ui.noResults.classList.add('hidden');
+            }
+
+            list.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'flex flex-col sm:flex-row gap-4 p-5 bg-white border border-slate-100 rounded-xl shadow-sm hover:shadow-md transition-shadow items-center';
+                
+                card.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <div class="w-14 h-14 ${item.bg} rounded-full flex items-center justify-center">
+                            <i class="fa-solid ${item.icon} ${item.color} text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">${item.name}</h3>
+                        <p class="text-sm font-semibold text-green-700 bg-green-50 p-2 rounded-lg inline-block border border-green-100">
+                            <i class="fa-regular fa-clock mr-1"></i> Quan prendre: <span class="font-normal text-slate-700">${item.when}</span>
+                        </p>
+                    </div>
+                `;
+                ui.resultsList.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
